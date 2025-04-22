@@ -1,0 +1,42 @@
+```{r}
+library(plyr)
+library(readr)
+library(data.table)
+library(dplyr)
+
+files <- list.files("./m21_rt/")
+l.df <- lapply(ls(), function(x) if (class(get(x)) == "data.frame") get(x))
+data = dplyr::bind_rows(l.df, .id = NULL)
+View(data)
+
+word_df <- dplyr::select(data, subject_nr, targ_type, target, response_time)
+
+word_df <- word_df[ grep(c("N"), word_df$targ_type, invert = TRUE) , ]
+
+word_df$famsize[word_df$targ_type == "CW_S"] <- "S"
+word_df$famsize[word_df$targ_type == "CW_L"] <- "L"
+
+word_df <- select (word_df,-c(targ_type))
+
+nonword_df <- dplyr::select(data, subject_nr, targ_type, target, response_time)
+
+nonword_df <- nonword_df[ grep("CW|F", nonword_df$targ_type, invert = TRUE) , ]
+
+nonword_df$famsize[nonword_df$targ_type == "NW_S_COMP"] <- "S"
+nonword_df$famsize[nonword_df$targ_type == "NW_S_SIMP"] <- "S"
+nonword_df$famsize[nonword_df$targ_type == "NW_L_COMP"] <- "L"
+nonword_df$famsize[nonword_df$targ_type == "NW_L_SIMP"] <- "L"
+
+nonword_df$simp_comp[nonword_df$targ_type == "NW_S_COMP"] <- "COMP"
+nonword_df$simp_comp[nonword_df$targ_type == "NW_L_COMP"] <- "COMP"
+nonword_df$simp_comp[nonword_df$targ_type == "NW_L_SIMP"] <- "SIMP"
+nonword_df$simp_comp[nonword_df$targ_type == "NW_S_SIMP"] <- "SIMP"
+
+nonword_df <- select (nonword_df,-c(targ_type))
+View(nonword_df)
+
+write.csv(word_df, "CW_rt.csv")
+write.csv(data, "all_sub.csv")
+write.csv(nonword_df, "NW_rt.csv")
+```
+

@@ -1,0 +1,26 @@
+```{r plot_2x2_graph, echo=FALSE, warning=FALSE}
+
+plot.graph.2x2 <- function(means_table, se_table, main_label, sub_label, ylabel) {
+  mp<-barplot(means_table, 
+              ylim = c((min(means_table)-5),
+                       (max(means_table) +2)), 
+              cex.axis = .8, 
+              cex.names = .8,
+              cex.main = .8,
+              main=main_label, 
+              sub=sub_label,
+              ylab=ylabel, 
+              col=c("cadetblue","darkred"), 
+              space=c(.1,1), 
+              beside=TRUE)
+  legend("topleft", 
+         row.names(means_table), 
+         cex=0.8, 
+         bty="n", # value of 'n' supresses the box around the plot
+         fill=c("cadetblue","darkred"))
+  segments(mp, means_table - se_table, mp, means_table + se_table, lwd=2)  # draws error bar
+  segments(mp - 0.1, means_table - se_table, mp + 0.1, means_table - se_table, lwd=2)  # draws lower endcap
+  segments(mp - 0.1, means_table + se_table, mp + 0.1, means_table + se_table, lwd=2)  # draws upper endcap 
+  return(plot)
+}
+```
