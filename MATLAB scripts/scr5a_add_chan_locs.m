@@ -66,12 +66,12 @@ for subject = 1:nsubj
         eeglab redraw;
 
         %% Add the channel locations
-        EEG = pop_chanedit(EEG, 'lookup','Standard-10-5-Cap385_witheog.elp');
+        EEG = pop_chanedit(EEG, 'lookup','Standard-10-10-Cap33.ced');
         [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET,...
                                                  'setname',EEG.setname,...
                                                  'save', [subject_DIR filesep EEG.setname '.set'],...
                                                  'gui','off');
-        eeglab redraw;
+        eeglab redraw;s
 
 
      end % end of the "if/else" statement that makes sure the file exists
