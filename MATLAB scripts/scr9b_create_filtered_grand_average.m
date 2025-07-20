@@ -36,7 +36,7 @@ fname = [ga_name '.erp']
 %% Load the ERPset and make it available in the ERPLAB GUI
        
 if exist([DIR filesep fname], 'file') <= 0
-    fprintf('\n *** WARNING: %s does not exist *** \n', [DIR filesep ga_name]);
+    fprintf('\n *** WARNING: %s does not exist *** \n', [DIR filesep 'DATA' filesep fname]);
 else 
     %% Load erpset
     ERP = pop_loaderp('filename', fname, 'filepath', DIR);

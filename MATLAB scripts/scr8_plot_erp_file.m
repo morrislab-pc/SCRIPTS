@@ -50,7 +50,7 @@ CURRENTERP = 0;  % Initialize it to 0 before the loop starts
 
 for subject = 1:nsubj
     subjID = subjlist{subject};
-    subject_DIR = [DIR filesep subjID];
+    subject_DIR = [DIR filesep 'DATA' filesep subjID];
 
     fname = [subjID taskID f_string '.erp'];  % Include taskID if it's not empty
    

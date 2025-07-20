@@ -51,7 +51,7 @@ for subject = 1:nsubj
     compnum = comp_list(subject);
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep subjID];
+    subject_DIR = [DIR filesep 'DATA' filesep subjID];
     
     % Handle the case where taskID is empty
     if isempty(taskID)

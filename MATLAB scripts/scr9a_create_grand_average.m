@@ -17,7 +17,7 @@ prompt   = {'Enter StudyID:',...
             'What do you want to call your grand average file?'};
 dlgtitle = 'Input';
 dims     = [1 70];
-definput = {'M21','LDT','subjlist1_all.txt','diff_waves','M21_LDT_GA1' };
+definput = {'M21','VSL2','m21_subjectlist1_insensitive.txt','dprime','M21_VSL2_GA1_insensitive' };
 my_input = inputdlg(prompt, dlgtitle, dims, definput);
 
 DIR            = pwd;
@@ -33,7 +33,7 @@ valid_erpsets = [];  % List of indices for valid ERP sets
 
 for subject = 1:nsubj
     subjID = subj_list{subject};
-    Subject_DIR = [DIR filesep subjID];
+    subject_DIR = [DIR filesep 'DATA' filesep subjID];
 
     % Handle the case where taskID is empty
     if isempty(taskID)

@@ -58,7 +58,7 @@ erp_file_list = {};  % Empty cell array to hold .erp file paths
 fileID = fopen(erp_list_fname, 'w');  % Open text file for writing
 for subject = 1:nsubj
     subjID = subj_list{subject};
-    subject_DIR = [DIR filesep subjID];
+    subject_DIR = [DIR filesep 'DATA' filesep subjID];
     
      % Construct the filename based on presence of study and task IDs
     if ~isempty(taskID) && ~isempty(erp_ext)
