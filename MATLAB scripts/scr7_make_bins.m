@@ -33,7 +33,7 @@
 
 for subject = 1:nsubj
     subjID = subj_list{subject};
-    subject_DIR = [DIR filesep subjID];
+    subject_DIR = [DIR filesep 'DATA' filesep subjID];
 
     % Handle the case where taskID is empty
     if isempty(my_input{2})                         % which task

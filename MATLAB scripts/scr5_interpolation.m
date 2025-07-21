@@ -1,4 +1,4 @@
-% This file requires the the channels to interpolate be in a text file with the
+% This file requires that the channels to interpolate be in a text file with the
 % channels for each subject on a separate line separated by spaces.  It uses the 
 % 'pop_erplabInterpolateElectrodes()' function from EEGlab.  
 
@@ -66,7 +66,7 @@ for subject = 1:nsubj
     badchans = int_ch{subject};
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep subjID];
+    subject_DIR = [DIR filesep 'DATA' filesep subjID];
     
     % Handle the case where taskID is empty
     if isempty(taskID)

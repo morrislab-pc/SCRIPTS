@@ -17,7 +17,7 @@ prompt   = {'Enter StudyID:',...
             'Enter the sampling rate to which the data should be converted in Hz:'};
 dlgtitle =  'Input';
 dims     = [1 70];
-definput = {'M18','','m18_subjlist1.txt','M18_BDF.txt','hampshire','', '200'};
+definput = {'M18','','m18_subjlist1.txt','M18_BDF.txt','hc','', '200'};
 my_input   = inputdlg(prompt,dlgtitle,dims,definput);
 
 DIR            = pwd;                         % Current folder (where the script should be located)
@@ -35,7 +35,7 @@ else
 end
 nsubj          = length(subj_list);           % number of subjects
  
-if strcmp(location, 'hampshire')
+if strcmp(location, 'hc')
     chan_num = 32;
     reref_file = 'reref_eq_brainvision_hampshire.txt';
 else
@@ -49,7 +49,7 @@ for subject = 1:nsubj
     subjID = subj_list{subject};
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep subjID];
+    subject_DIR = [DIR filesep 'DATA' filesep subjID];
     
     % Handle the case where taskID is empty
     if isempty(taskID)

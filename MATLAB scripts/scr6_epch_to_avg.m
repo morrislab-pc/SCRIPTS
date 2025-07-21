@@ -41,7 +41,7 @@ for subject = 1:nsubj
     subjID = subj_list{subject};
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep subjID];
+    subject_DIR = [DIR filesep 'DATA' filesep subjID];
 
     fname = [subjID taskID f_string];   
     fname_set   = [fname '.set'];

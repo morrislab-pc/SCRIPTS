@@ -20,7 +20,7 @@ prompt   = {'Enter StudyID:',...
             'Where is your eeglab directory located?'};
 dlgtitle =  'Input';
 dims     = [1 70];
-definput = {'M18','','hampshire','m18_subjlist1.txt','','_FLT_RSP_REF_ELS_BIN','/Users/jmorris/Documents/MATLAB/'};
+definput = {'M18','','hc','m18_subjlist1.txt','','_FLT_RSP_REF_ELS_BIN','/Users/jmorris/Documents/MATLAB/'};
 my_input   = inputdlg(prompt,dlgtitle,dims,definput);
 
 DIR            = pwd;                         % Current folder (where the script should be located)
@@ -51,7 +51,7 @@ for subject = 1:nsubj
     compnum = comp_list(subject);
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep subjID];
+    subject_DIR = [DIR filesep 'DATA' filesep subjID];
     
     % Handle the case where taskID is empty
     if isempty(taskID)
@@ -93,7 +93,8 @@ for subject = 1:nsubj
         fprintf('\n\n\n**** %s: Running ICA ****\n\n\n', fname_set);
         EEG = pop_runica(EEG, 'icatype', 'runica', 'extended',1,'rndreset','yes','interrupt','on');
         EEG = pop_iclabel(EEG, 'default');
-        EEG = pop_icflag(EEG, [NaN NaN;0.9 1;0.6 1;NaN NaN;0.9 1;NaN NaN;NaN NaN]);
+        EEG = pop_icflag(EEG, [NaN NaN;0.9 1;0.6 1;NaN NaN;0.9 1;NaN NaN;NaN NaN]); %Brain, Muscle,
+%            Eye, Heart, Line Noise, Channel Noise, Other
         pop_selectcomps(EEG, [1:compnum] );
         EEG = pop_subcomp( EEG, [], 0);
         EEG.setname = [fname '_ICA'];
