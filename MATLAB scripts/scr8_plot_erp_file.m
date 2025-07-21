@@ -16,7 +16,7 @@ prompt    = {'Enter name of subject list file:',...
              'Enter list of bin numbers to plot:'};
 dlgtitle  =  'Input';
 dims      = [1 70];
-definput  = {'temp.txt', 'LDT', 'hampshire','diff_waves', '3 4 5 6' };
+definput  = {'m18_subjlist1.txt', '', 'hc','binop', '25 26 27 28' };
 my_input  = inputdlg(prompt,dlgtitle,dims,definput);
 
 DIR       = pwd;                       % Current folder (where the script should be located)
@@ -38,7 +38,7 @@ end
 bins      = str2num(my_input{4});
 nsubj     = length(subjlist);         % number of subjects
 
-if strcmp(location, 'hampshire')   % strcmp(s1,s2) compares s1 and s2 and returns 1 (true) if the two are identical and 0 (false) otherwise
+if strcmp(location, 'hc')   % strcmp(s1,s2) compares s1 and s2 and returns 1 (true) if the two are identical and 0 (false) otherwise
     channels = [3 2 25 7 20 21 12 11 16];
 else
     channels = [3 2 29 8 23 24 14 13 19];

@@ -13,14 +13,14 @@ prompt    = {'Enter name of the grand average file:',...
              'Enter data collection location:'};
 dlgtitle  =  'Input';
 dims      =  [1 70];
-definput  =  {'M21_LDT_GA1_semantic_FLT','10 11', 'hampshire'};
+definput  =  {'M18_GA','25 26 27 28', 'hc'};
 my_input  =  inputdlg(prompt,dlgtitle,dims,definput);
 
 DIR       =  pwd;                       % Current folder (where the script should be located)
 ga_name  =  my_input{1};   % import filename
 bins      =  str2num(my_input{2});
 location  =  my_input{3};
-if strcmp(location, 'hampshire')
+if strcmp(location, 'hc')
     channels = [3 2 25 7 20 21 12 11 16];
 else
     channels = [3 2 29 8 23 24 14 13 19];
@@ -54,7 +54,7 @@ ERP = pop_ploterps( ERP, [bins], [ channels] ,...
                         'Style', 'Classic', ...
                         'Tag', 'ERP_figure',...
                         'Transparency', 0,...
-                        'xscale', [-200.0 400.0   -200:100:600], ...
+                        'xscale', [-200.0 600.0   -200:100:600], ...
                         'YDir', 'reverse');
 
 erplab redraw;

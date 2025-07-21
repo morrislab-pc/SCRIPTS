@@ -1,4 +1,4 @@
-% This file requires the the channels to interpolate be in a text file with the
+% This file requires that the channels to interpolate be in a text file with the
 % channels for each subject on a separate line separated by spaces.  It uses the 
 % 'pop_erplabInterpolateElectrodes()' function from EEGlab.  
 

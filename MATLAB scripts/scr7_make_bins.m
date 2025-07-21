@@ -17,7 +17,7 @@
                       'Enter the string to append to the name of the new erp file:' };  %  array specifying the prompts in the dialog box.  Note that braces create a cell array while square brackets create a regualar array.
     dlgtitle       = 'Input';                         % title of dialog box
     dims           = [1 70];                          % dimensions of input fields
-    definput       = {'M21','VSL2','m21_subjectlist1_insensitive.txt','m21_bin_operations.txt', 'dprime'};                      % sample answers as guide for how to enter data
+    definput       = {'M18','','m18_subjlist1.txt','m18_bin_operations.txt', 'binop'};                      % sample answers as guide for how to enter data
     my_input       = inputdlg(prompt,dlgtitle,dims,definput);   % function that gets the input
     study          = my_input{1};
     taskID           = my_input{2};

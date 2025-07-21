@@ -17,7 +17,7 @@ prompt   = {'Enter StudyID:',...
             'What do you want to call your grand average file?'};
 dlgtitle = 'Input';
 dims     = [1 70];
-definput = {'M21','VSL2','m21_subjectlist1_insensitive.txt','dprime','M21_VSL2_GA1_insensitive' };
+definput = {'M18','','m18_subjlist1.txt','binop','M18_GA' };
 my_input = inputdlg(prompt, dlgtitle, dims, definput);
 
 DIR            = pwd;
@@ -45,13 +45,13 @@ for subject = 1:nsubj
     end
 
     %% Check to make sure the dataset file exists
-    if exist([Subject_DIR filesep fname], 'file') <= 0
+    if exist([subject_DIR filesep fname], 'file') <= 0
         fprintf('\n *** WARNING: %s does not exist *** \n', [Subject_DIR filesep fname]);
         fprintf('\n *** Skip all processing for this subject *** \n\n');
     else 
         %% Load erpset
         fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
-        ERP = pop_loaderp('filename', fname, 'filepath', Subject_DIR);
+        ERP = pop_loaderp('filename', fname, 'filepath', subject_DIR);
         CURRENTERP = CURRENTERP + 1;
         ALLERP(CURRENTERP) = ERP;
         valid_erpsets = [valid_erpsets, CURRENTERP];  % Add to valid ERP sets list
