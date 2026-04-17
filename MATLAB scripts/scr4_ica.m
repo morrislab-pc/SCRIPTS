@@ -6,120 +6,102 @@ clc;
 
 %% Load eeglab
 [ALLEEG, EEG, CURRENTSET, ALLCOM] = eeglab;
-% ALLERP = buildERPstruct([]);
 
 %% Set up variables holding key values 
-
-%  Dialog box to get info about script variables 
 prompt   = {'Enter StudyID:',...
             'Enter TaskID (leave blank if none):',...
-            'Enter data collection location:',...
             'Enter name of subject list file:',...
-            'Enter the name of the file containing the number of components to compute. If no interpolation has been done, leave blank:',...
-            'Enter the part of the file name that comes after the subject and task IDs, including the underscores (leave blank if none). :',...
-            'Where is your eeglab directory located?'};
+            'Enter the part of the file name that comes after the subject and task IDs, including the underscores (leave blank if none). :'};
 dlgtitle =  'Input';
 dims     = [1 70];
-definput = {'M18','','hc','m18_subjlist1.txt','','_FLT_RSP_REF_ELS_BIN','/Users/jmorris/Documents/MATLAB/'};
+definput = {'MSC','','msc_subjlist.txt','_FLT_RSP_REF_ELS_BIN_CLN'};
 my_input   = inputdlg(prompt,dlgtitle,dims,definput);
 
-DIR            = pwd;                         % Current folder (where the script should be located)
-studyID        = my_input{1};                 % which study
-taskID         = my_input{2};                 % which task
-location       = my_input{3};
-subj_list      = importdata(my_input{4});     % list of subject ids
-f_string       = my_input{6};                 % this string allows you to specify which .set file to load
-eeglab_dir     = my_input{7};
-nsubj          = length(subj_list);           % number of subjects
-chan_num       = 31;
+DIR            = pwd;
+studyID        = my_input{1};
+taskID         = my_input{2};
+subj_list      = importdata(my_input{3});
+f_string       = my_input{4};
+nsubj          = length(subj_list);
 
+%% Open log file for writing component removal summary
+log_fname = fullfile(DIR, [studyID '_ICA_components_removed.txt']);
+log_fid   = fopen(log_fname, 'w');
+fprintf(log_fid, 'ICA Component Removal Log\n');
+fprintf(log_fid, 'Study: %s\n', studyID);
+fprintf(log_fid, 'Date: %s\n\n', datestr(now));
+fprintf(log_fid, '%-20s %-15s %-15s %-15s\n', 'SubjectID', 'TotalComps', 'RemovedComps', 'RemainingComps');
+fprintf(log_fid, '%s\n', repmat('-', 1, 70));
 
-
-% load the list of components to plot for each subject whose file has been
-% interpolated; 
-
-if ~isempty(my_input{5})
-    comp_list = importdata(my_input{5});
-else
-    comp_list = chan_num * ones(1, length(subj_list)); % or handle the case appropriately
-end
-  
-%% Load the  ERPsets and make them available in the ERPLAB GUI
-
+%% Loop through subjects
 for subject = 1:nsubj
     subjID = subj_list{subject};
-    compnum = comp_list(subject);
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep 'DATA' filesep subjID];
+    subject_DIR = [DIR filesep subjID];
     
-    % Handle the case where taskID is empty
     if isempty(taskID)
-        fname = [subjID f_string];  % No taskID in the filename
+        fname = [subjID f_string];
     else
-        fname = [subjID '_' taskID f_string];  % Include taskID if it's not empty
+        fname = [subjID '_' taskID f_string];
     end
     
-    fname_set   = [fname '.set'];
-    fname_fdt   = [fname '.fdt'];    
+    fname_set = [fname '.set'];
+    fname_fdt = [fname '.fdt'];
 
-    
-    %% Check to make sure the dataset file exists
-    if (exist([subject_DIR filesep fname_set ], 'file')<=0||...
-            exist([subject_DIR filesep fname_fdt ], 'file')<=0);
+    if (exist([subject_DIR filesep fname_set], 'file') <= 0 || ...
+            exist([subject_DIR filesep fname_fdt], 'file') <= 0)
         fprintf('\n *** WARNING: %s does not exist *** \n', fname);
         fprintf('\n *** Skip all processing for this subject *** \n\n');
-    else 
+        fprintf(log_fid, '%-20s *** FILE NOT FOUND - SKIPPED ***\n', subjID);
+    else
         %% Load .set file
         fprintf('\n\n\n**** %s: Loading set file ****\n\n\n', fname_set);
         EEG = pop_loadset(fname_set, subject_DIR);
         EEG.setname = fname;
-        EEG.datfile = fname_fdt; 
-        [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET,...
-                                                 'setname',EEG.setname,...
-                                                 'save', [subject_DIR filesep EEG.setname '.set'],...
-                                                 'gui','off');
+        EEG.datfile = fname_fdt;
+        [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET, ...
+                                                'setname', EEG.setname, ...
+                                                'save', [subject_DIR filesep EEG.setname '.set'], ...
+                                                'gui', 'off');
         eeglab redraw;
-        
-        %% Add channel locations
-        %  EEG=pop_chanedit(EEG, {'lookup',...
-        %                     [eeglab_dir 'eeglab2024.2/plugins/dipfit/standard_BEM/elec/standard_1005.elc'],...
-        %                      'gui', 'off'})
-        % [ALLEEG, EEG, CURRENTSET] = eeg_store(ALLEEG, EEG, CURRENTSET);
-        %  eeglab redraw;
-        
+
         %% Run ICA
-
         fprintf('\n\n\n**** %s: Running ICA ****\n\n\n', fname_set);
-        EEG = pop_runica(EEG, 'icatype', 'runica', 'extended',1,'rndreset','yes','interrupt','on');
+        EEG = pop_runica(EEG, 'icatype', 'runica', 'extended', 1, 'rndreset', 'yes', 'interrupt', 'on');
         EEG = pop_iclabel(EEG, 'default');
-        EEG = pop_icflag(EEG, [NaN NaN;0.9 1;0.6 1;NaN NaN;0.9 1;NaN NaN;NaN NaN]); %Brain, Muscle,
-%            Eye, Heart, Line Noise, Channel Noise, Other
-        pop_selectcomps(EEG, [1:compnum] );
-        EEG = pop_subcomp( EEG, [], 0);
+        EEG = pop_icflag(EEG, [NaN NaN; 0.9 1; 0.9 1; NaN NaN; 0.9 1; NaN NaN; NaN NaN]);
+
+        %% Count components before removal and log
+        total_comps   = size(EEG.icaweights, 1);
+        removed_comps = sum(EEG.reject.gcompreject);
+        remaining_comps = total_comps - removed_comps;
+
+        fprintf('\n**** %s: Removing %d of %d ICA components ****\n', subjID, removed_comps, total_comps);
+        fprintf(log_fid, '%-20s %-15d %-15d %-15d\n', subjID, total_comps, removed_comps, remaining_comps);
+
+        %% Remove flagged components and save
+        EEG = pop_subcomp(EEG, [], 0);
         EEG.setname = [fname '_ICA'];
-        [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET,...
-                                                 'setname',EEG.setname,...
-                                                 'save', [subject_DIR filesep EEG.setname '.set'],...
-                                                 'gui','off');
-         eeglab redraw;
+        [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET, ...
+                                                'setname', EEG.setname, ...
+                                                'save', [subject_DIR filesep EEG.setname '.set'], ...
+                                                'gui', 'off');
+        eeglab redraw;
+    end
+end
 
-          
-    end % end of the "if/else" statement that makes sure the file exists
+%% Close log file
+fprintf(log_fid, '%s\n', repmat('-', 1, 70));
+fprintf(log_fid, '\nProcessing complete.\n');
+fclose(log_fid);
+fprintf('\n\n**** Component removal log saved to: %s ****\n\n', log_fname);
 
-end % end of looping through all subjects
-
-% Find all figure handles
+%% Close non-EEGLAB figures
 figHandles = findall(0, 'Type', 'figure');
-
-% Loop through all figures
 for i = 1:length(figHandles)
-    % Get the name (title) of each figure
     figName = get(figHandles(i), 'Name');
-    
-    % Check if the title contains 'EEGLAB'
     if ~contains(figName, 'EEGLAB')
-        % Close the figure if it does not contain 'EEGLAB'
         close(figHandles(i));
     end
 end

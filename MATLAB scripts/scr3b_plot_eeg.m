@@ -1,6 +1,3 @@
-% This file attaches the "_INT" suffixes to files that do not need
-% interpolation for consistency in naming
-
 %% Clear memory and the command window
 clear;
 clc;
@@ -18,23 +15,23 @@ prompt   = {'Enter StudyID:',...
             'Enter the part of the file names that comes after the subject and task IDs, including the underscores. If there are no filename extensions, leave the box empty:'};
 dlgtitle =  'Input';
 dims     = [1 70];
-definput = {'M18','','m18_subjlist1.txt','_FLT_RSP_REF_ELS_BIN_ICA'};
+definput = {'MSC','','msc_subjlist.txt','_FLT_RSP_REF_ELS_BIN'};
 my_input   = inputdlg(prompt,dlgtitle,dims,definput);
 
 DIR            = pwd;                         % Current folder (where the script should be located)
 studyID        = my_input{1};                 % which study
-taskID           = my_input{2};                 % which task
+taskID         = my_input{2};                 % which task
 subj_list      = importdata(my_input{3});     % list of subject ids
 f_string       = my_input{4};                 % this string allows you to specify which .set file to load
 nsubj          = length(subj_list);           % number of subjects
-  
+
 %% Load the  ERPsets and make them available in the ERPLAB GUI
 
 for subject = 1:nsubj
     subjID = subj_list{subject};
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep 'DATA' filesep subjID];
+    subject_DIR = [DIR filesep subjID];
 
     % Handle the case where taskID is empty
     if isempty(taskID)
@@ -55,15 +52,24 @@ for subject = 1:nsubj
         %% Load .set file
         fprintf('\n\n\n**** %s: Loading set file ****\n\n\n', fname_set);
         EEG = pop_loadset(fname_set, subject_DIR);
-        EEG.setname = [fname '_INT'];  % save the file with a new affix indicating that no interpolation was done.
+        EEG.setname = fname;
         EEG.datfile = fname_fdt; 
         [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET,...
-                                                 'setname',EEG.setname,...
-                                                 'save', [subject_DIR filesep EEG.setname '.set'],...
-                                                 'gui','off');
-        eeglab redraw;
+                                               'setname',EEG.setname,...
+                                               'gui','off');
+        % eeglab redraw;
 
 
- end % end of the "if/else" statement that makes sure the file exists
+        %% plot data to look for bad channels
+        EEG = eegplot(EEG.data,...
+                      'title', EEG.setname,...
+                      'events', EEG.event);
+
+        % eeglab redraw;
+
+        end % end of the "if/else" statement that makes sure the file exists
 
 end % end of looping through all subjects
+eeglab redraw;
+
+

@@ -1,3 +1,7 @@
+% This file requires the the channels to interpolate be in a text file with the
+% channels for each subject on a separate line separated by spaces.  It uses the 
+% 'pop_erplabInterpolateElectrodes()' function from EEGlab.  
+
 %% Clear memory and the command window
 clear;
 clc;
@@ -11,19 +15,31 @@ clc;
 %  Dialog box to get info about script variables 
 prompt   = {'Enter StudyID:',...
             'Enter TaskID:',...
+            'Enter data collection location:',...            
             'Enter name of subject list file:',...
-            'Enter the part of the file names that comes after the subject and task IDs, including the underscores. If there are no filename extensions, leave the box empty:'};
+            'Enter the part of the file names that comes after the subject and task IDs. If there are no filename extensions, leave the box empty:'};
 dlgtitle =  'Input';
 dims     = [1 70];
-definput = {'M18','','m18_subjlist1.txt','_FLT_RSP_REF_ELS_BIN'};
+definput = {'MSC','','pc','msc_subjlist.txt','FLT_RSP_REF_ELS_BIN_CLN_ICA'};
 my_input   = inputdlg(prompt,dlgtitle,dims,definput);
+
 
 DIR            = pwd;                         % Current folder (where the script should be located)
 studyID        = my_input{1};                 % which study
 taskID         = my_input{2};                 % which task
-subj_list      = importdata(my_input{3});     % list of subject ids
-f_string       = my_input{4};                 % this string allows you to specify which .set file to load
+location       = my_input{3}
+subj_list      = importdata(my_input{4});     % list of subject ids
+f_string       = ['_' my_input{5}];                 % this string allows you to specify which .set file to load
 nsubj          = length(subj_list);           % number of subjects
+
+if strcmp(location,'hampshire')
+    chan_ignore = [1, 27:33];
+else
+    chan_ignore = [1 31];
+end
+
+
+
 
 %% Load the  ERPsets and make them available in the ERPLAB GUI
 
@@ -31,8 +47,8 @@ for subject = 1:nsubj
     subjID = subj_list{subject};
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep 'DATA' filesep subjID];
-
+    subject_DIR = [DIR filesep subjID];
+    
     % Handle the case where taskID is empty
     if isempty(taskID)
         fname = [subjID f_string];  % No taskID in the filename
@@ -41,7 +57,7 @@ for subject = 1:nsubj
     end
     
     fname_set   = [fname '.set'];
-    fname_fdt   = [fname '.fdt'];    
+    fname_fdt   = [fname '.fdt'];
     
     %% Check to make sure the dataset file exists
     if (exist([subject_DIR filesep fname_set ], 'file')<=0||...
@@ -57,19 +73,25 @@ for subject = 1:nsubj
         [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET,...
                                                'setname',EEG.setname,...
                                                'gui','off');
-        % eeglab redraw;
-
-
-        %% plot data to look for bad channels
-        EEG = eegplot(EEG.data,...
-                      'title', EEG.setname,...
-                      'events', EEG.event);
-
-        % eeglab redraw;
-
-        end % end of the "if/else" statement that makes sure the file exists
+        eeglab redraw;
+        
+        %% Interpolate bad channels (skip if none were removed)
+        if isfield(EEG.chaninfo, 'removedchans') && ~isempty(EEG.chaninfo.removedchans)
+            fprintf('\n\n\n**** %s: Interpolating %d removed channel(s) ****\n\n\n', ...
+                fname_set, length(EEG.chaninfo.removedchans));
+            EEG = eeg_interp(EEG, EEG.chaninfo.removedchans, 'spherical');
+        else
+            fprintf('\n\n\n**** %s: No removed channels found, skipping interpolation ****\n\n\n', fname_set);
+        end
+        
+        
+        EEG.setname = [fname '_INT'];
+        [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET,...
+                                                 'setname',EEG.setname,...
+                                                 'save', [subject_DIR filesep EEG.setname '.set'],...
+                                                 'gui','off');
+        eeglab redraw;
+   
+ end % end of the "if/else" statement that makes sure the file exists
 
 end % end of looping through all subjects
-eeglab redraw;
-
-

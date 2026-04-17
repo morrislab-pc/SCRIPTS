@@ -35,7 +35,7 @@ for subject = 1:nsubj
     subjID = subj_list{subject};
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep 'DATA' filesep subjID];
+    subject_DIR = [DIR filesep subjID];
     
     % Handle the case where taskID is empty
     if isempty(taskID)
@@ -66,12 +66,12 @@ for subject = 1:nsubj
         eeglab redraw;
 
         %% Add the channel locations
-        EEG = pop_chanedit(EEG, 'lookup','Standard-10-10-Cap33.ced');
+        EEG = pop_chanedit(EEG, 'lookup','Standard-10-5-Cap385_witheog.elp');
         [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET,...
                                                  'setname',EEG.setname,...
                                                  'save', [subject_DIR filesep EEG.setname '.set'],...
                                                  'gui','off');
-        eeglab redraw;s
+        eeglab redraw;
 
 
      end % end of the "if/else" statement that makes sure the file exists

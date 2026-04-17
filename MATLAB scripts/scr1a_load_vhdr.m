@@ -14,7 +14,7 @@ prompt   = {'Enter StudyID (leave blank if none):',...
             'Enter name of subject list file:'};
 dlgtitle =  'Input';
 dims     = [1 70];
-definput = {'M18','A','','m18_subjectlist2.txt'};
+definput = {'MSC','','','msc_subjlist.txt'};
 my_input   = inputdlg(prompt,dlgtitle,dims,definput);
 
 DIR            = pwd;                         % Current folder (where the script should be located)
@@ -30,7 +30,7 @@ for subject = 1:nsubj
     subjID = subj_list{subject};
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
 
-    subject_DIR = [DIR filesep 'DATA' filesep subjID];
+    subject_DIR = [DIR filesep subjID];
     
     % Construct filenames based on the presence of studyID, taskID, and datatype
     if isempty(studyID) && isempty(taskID) && isempty(datatype)

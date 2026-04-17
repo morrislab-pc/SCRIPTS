@@ -15,7 +15,7 @@ prompt   = {'Enter StudyID:',...
             'Enter the part of the file names that comes after the subject and task IDs. If there are no filename extensions, leave the box empty:'};
 dlgtitle =  'Input';
 dims     = [1 70];
-definput = {'M18','','m18_subjlist1.txt','FLT_RSP_REF_ELS_BIN_ICA_INT'};
+definput = {'MSC','','msc_subjlist.txt','FLT_RSP_REF_ELS_BIN_CLN_ICA_INT'};
 my_input   = inputdlg(prompt,dlgtitle,dims,definput);
 DIR            = pwd;                         % Current folder (where the script should be located)
 studyID        = my_input{1};                 % which study
@@ -41,7 +41,7 @@ for subject = 1:nsubj
     subjID = subj_list{subject};
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep 'DATA' filesep subjID];
+    subject_DIR = [DIR filesep subjID];
 
     fname = [subjID taskID f_string];   
     fname_set   = [fname '.set'];
