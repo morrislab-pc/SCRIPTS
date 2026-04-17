@@ -13,15 +13,15 @@ CURRENTERP = 0;  % Initialize CURRENTERP
 prompt   = {'Enter StudyID:', ...
             'Enter TaskID:', ...
             'Enter name of subject list file:', ...
-            'Enter the part of the file names that comes after the subject and task IDs. If there are no filename extensions, leave the box empty:', ...
+            'Enter the part of the .erp file name that comes after the subject and task IDs. If there are no filename extensions, leave the box empty:', ...
             'What do you want to call your grand average file?'};
 dlgtitle = 'Input';
 dims     = [1 70];
-definput = {'MSC', '', 'subjlist_L.txt', '', 'MSC_LO_TEMPO'};
+definput = {'MSC', '', 'subjlist_C.txt', 'binop', 'MSC_COUNTRY'};
 my_input = inputdlg(prompt, dlgtitle, dims, definput);
 
 DIR        = pwd;
-studyID    = my_input{1}; %#ok<NASGU> % currently not used
+studyID    = my_input{1};  % currently not used
 taskID     = strtrim(my_input{2});
 subj_list  = importdata(my_input{3});
 f_string   = strtrim(my_input{4});
