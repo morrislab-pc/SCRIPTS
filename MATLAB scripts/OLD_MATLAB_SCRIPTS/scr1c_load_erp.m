@@ -38,7 +38,7 @@ DIR       = pwd;                       % Current folder (where the script should
 
 for subject = 1:nsubj
     subjID = subjlist{subject};
-    subject_DIR = [DIR filesep 'DATA' filesep subjID];
+    subject_DIR = [DIR filesep subjID];
     fname = [subjID taskID f_string '.erp'];  % Include taskID if it's not empty
 
      %% Check to make sure the dataset file exists

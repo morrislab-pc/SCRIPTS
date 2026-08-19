@@ -13,11 +13,11 @@ prompt   = {'Enter StudyID:',...
             'Enter TaskID:',...
             'Enter name of subject list file:',...
             'Enter name of bin descriptor file:', ...
-            'Enter data collection location:',...
+            'Enter name of re-reference equations file:',...
             'Enter the part of the file names that comes after the subject and task IDs, including the underscores. If there are no filename extensions, leave the box empty:'};
 dlgtitle =  'Input';
 dims     = [1 70];
-definput = {'M18','','m18_subjlist1.txt','M18_BDF.txt','hc','_FLT_RSP_REF_ELS'};
+definput = {'M18','','m18_subjlist1.txt','M18_BDF.txt','reref_eq_brainvision_hampshire.txt','_FLT_RSP_REF_ELS'};
 my_input   = inputdlg(prompt,dlgtitle,dims,definput);
 
 DIR            = pwd;                         % Current folder (where the script should be located)
@@ -25,18 +25,9 @@ studyID        = my_input{1};                 % which study
 taskID         = my_input{2};                 % which task
 subj_list      = importdata(my_input{3});     % list of subject ids
 bdf_file       = [DIR filesep my_input{4}];   % bin descriptor file 
-location       = my_input{5};                 % location which determins reref file
+reref_file     = [DIR filesep my_input{5}];   % file with reref equations
 f_string       = my_input{6};                 % this string allows you to specify which .set file to load
 nsubj          = length(subj_list);           % number of subjects
-
-if strcmp(location, 'hc')
-    chan_num = 32;
-    reref_file = 'reref_eq_brainvision_hampshire.txt';
-else
-    chan_num = 31;
-    reref_file = 'reref_eq_pchpl.txt';
-end
-
   
 %% Load the  ERPsets and make them available in the ERPLAB GUI
 
@@ -44,7 +35,7 @@ for subject = 1:nsubj
     subjID = subj_list{subject};
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep 'DATA' filesep subjID];
+    subject_DIR = [DIR filesep subjID];
    
     % Handle the case where taskID is empty
     if isempty(taskID)

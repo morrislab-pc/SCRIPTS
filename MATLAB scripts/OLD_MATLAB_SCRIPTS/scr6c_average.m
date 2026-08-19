@@ -15,13 +15,24 @@ prompt   = {'Enter StudyID:',...
             'Enter the part of the file names that comes after the subject and task IDs, including the underscores. If there are no filename extensions, leave the box empty:'};
 dlgtitle =  'Input';
 dims     = [1 70];
-definput = {'M21','VSL2','subjlist1_notused_c.txt','_TRM_FLT_RSP_REF_ELS_BIN_ICA_INT_EPC'};
+definput = {'M21','VSL2','subjlist1_interp.txt','_TRM_FLT_RSP_REF_ELS_BIN_ICA_INT_EPC_ARJ'};
 my_input   = inputdlg(prompt,dlgtitle,dims,definput);
 DIR            = pwd;                         % Current folder (where the script should be located)
 studyID        = my_input{1};                 % which study
-task           = my_input{2};                 % which task
+
+if isempty(my_input{2})                         % which task
+    taskID     = '';
+else
+    taskID     = ['_' my_input{2}];
+end
+
+if isempty(my_input{4})
+    f_string = '';
+else
+    f_string  = ['_' my_input{4}];
+end
+
 subj_list      = importdata(my_input{3});     % `list of subject ids
-f_string       = my_input{4};                 % this string allows you to specify which .set file to load
 nsubj          = length(subj_list);           % number of subjects
   
 %% Load the  eegsets and make them available in the EEGLAB GUI
@@ -30,10 +41,11 @@ for subject = 1:nsubj
     subjID = subj_list{subject};
     fprintf('\n******\nProcessing subject %s\n******\n\n', subjID);
     
-    subject_DIR = [DIR filesep 'DATA' filesep subjID];
-    fname       = [subjID '_' task f_string];    
+    subject_DIR = [DIR filesep subjID];
+
+    fname = [subjID taskID f_string];  
     fname_set   = [fname '.set'];
-    fname_fdt   = [fname '.fdt'];
+    fname_fdt   = [fname '.fdt'];    
     
     %% Check to make sure the dataset file exists
     if (exist([subject_DIR filesep fname_set ], 'file')<=0||...
@@ -52,31 +64,32 @@ for subject = 1:nsubj
                                                'gui','off');
         eeglab redraw;
 
-        
-        %% Artifact Detection
-        EEG  = pop_artextval( EEG ,...
-                              'Channel',[ 2 30], ...
-                              'Flag',  1,...
-                              'LowPass',  -1,...
-                              'Threshold', [ -100 100],...
-                              'Twindow',[ -100 600] );
-        EEG.setname = [fname '_ARJ'];
-        [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET,...
-                                                 'setname',EEG.setname,...
-                                                 'save', [subject_DIR filesep EEG.setname '.set'],...
-                                                 'gui','off');
-        EEG = pop_summary_AR_eeg_detection(EEG, [subject_DIR filesep subjID '_' task  '_ARJ_SUM.txt']);
-        [ALLEEG, EEG, CURRENTSET] = pop_newset(ALLEEG, EEG, CURRENTSET,...
-                                                 'setname',EEG.setname,...
-                                                 'save', [subject_DIR filesep EEG.setname '.set'],...
-                                                 'gui','off');
-
-        eeglab redraw;
-
-        %%  %% Report percentage of rejected trials (collapsed across all bins)
-            % artifact_proportion = getardetection(EEG);
-
        
+    
+        %%  %% Average
+         % Only good trials.  Include standard deviation.  Save to disk.            
+            
+            fprintf('\n\n\n**** %s: Averaging ****\n\n\n', fname_set);
+
+            ERP         = pop_averager( EEG, ...
+                                       'Criterion'      , 'good', ...
+                                       'ExcludeBoundary', 'on', ...
+                                       'SEM'            , 'on');
+        ERP.erpname = [subjID taskID];  % name for erpset menu
+            pop_savemyerp(ERP,... 
+                           'erpname', ERP.erpname,...
+                              'filename', [ERP.erpname '.erp'],...
+                           'filepath', subject_DIR, ...
+                           'warning', 'off');
+
+           
+            CURRENTERP         = CURRENTERP + 1;
+            ALLERP(CURRENTERP) = ERP;
+            
+            eeglab redraw;
+            erplab redraw;
+
+
 
 
     end % end of the "if/else" statement that makes sure the file exists
