@@ -151,11 +151,35 @@ end
 study_tag = [studyID task_pfx];
 
 %% -------------------------------------------------------------------------
-%  2. Open output files
+%  2. Create a distinct output folder for this run
 % -------------------------------------------------------------------------
-log_fname   = fullfile(DIR, [study_tag '_pipeline_log.txt']);
-chan_fname   = fullfile(DIR, [study_tag '_removed_channels.txt']);
-trial_fname  = fullfile(DIR, [study_tag '_trial_counts.csv']);
+% Each run gets its own timestamped subfolder under pipeline_runs/, named
+% with the subject-list file used, so that:
+%   (a) a run over a small subject list (e.g. re-processing 1-2 subjects)
+%       can never overwrite the log/summary files from a prior full-batch
+%       run, and
+%   (b) it's immediately obvious from the folder name which subject list
+%       a given run's outputs correspond to.
+% Per-subject .erp files are unaffected by this change — they already save
+% into DATA/<subjID>/ regardless of run, so this only applies to the five
+% run-level summary/log files below.
+[~, subjlist_tag, ~] = fileparts(strtrim(my_input{4}));
+run_timestamp = datestr(now, 'yyyymmdd_HHMMSS');  %#ok<TNOW1,DATST>
+run_dir = fullfile(DIR, 'pipeline_runs', ...
+    [study_tag '_' run_timestamp '_' subjlist_tag]);
+
+if ~exist(run_dir, 'dir')
+    mkdir(run_dir);
+end
+fprintf('\nThis run''s output files will be written to a new folder:\n  %s\n\n', run_dir);
+
+%% -------------------------------------------------------------------------
+%  3. Open output files
+% -------------------------------------------------------------------------
+log_fname   = fullfile(run_dir, [study_tag '_pipeline_log.txt']);
+chan_fname   = fullfile(run_dir, [study_tag '_removed_channels.txt']);
+trial_fname  = fullfile(run_dir, [study_tag '_trial_counts.csv']);
+
 
 fid_log   = fopen(log_fname,  'w');
 fid_chan  = fopen(chan_fname,  'w');
@@ -655,12 +679,12 @@ end  % subject loop
 % =========================================================================
 
 %% ICA log CSV
-ica_log_fname = fullfile(DIR, [study_tag '_ICA_log.csv']);
+ica_log_fname = fullfile(run_dir, [study_tag '_ICA_log.csv']);
 writetable(ICA_log, ica_log_fname);
 fprintf('\nICA log saved: %s\n', ica_log_fname);
 
 %% Summary statistics (for the Methods section)
-sum_fname = fullfile(DIR, [study_tag '_summary_stats.txt']);
+sum_fname = fullfile(run_dir, [study_tag '_summary_stats.txt']);
 fid_sum   = fopen(sum_fname, 'w');
 
 fprintf(fid_sum, 'Summary statistics for Methods section\n');
@@ -705,7 +729,7 @@ fclose(fid_log);
 fclose(fid_chan);
 fclose(fid_trial);
 
-fprintf('\n\nAll output files written to: %s\n', DIR);
+fprintf('\n\nRun-level output files written to: %s\n', run_dir);
 fprintf('  %s\n', log_fname);
 fprintf('  %s\n', chan_fname);
 fprintf('  %s\n', trial_fname);

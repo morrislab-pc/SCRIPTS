@@ -75,9 +75,24 @@ end
 study_tag = [studyID task_pfx];   % e.g. "M21_VSL2"
 
 %% -------------------------------------------------------------------------
-%  2. Open log file
+%  2. Create a distinct output folder for this run, then open log file
 % -------------------------------------------------------------------------
-log_fname = fullfile(DIR, [study_tag '_binop_log.txt']);
+% Same fix as M21_VSL2_pipeline_set.m: each run gets its own timestamped
+% subfolder under pipeline_runs/, named with the subject-list file used, so
+% a run over a small subject list can never overwrite the log/summary
+% files from a prior full-batch run. Per-subject _binop.erp files are
+% unaffected — they already save into DATA/<subjID>/ regardless of run.
+[~, subjlist_tag, ~] = fileparts(subj_list_fname);
+run_timestamp = datestr(now, 'yyyymmdd_HHMMSS');  %#ok<TNOW1,DATST>
+run_dir = fullfile(DIR, 'pipeline_runs', ...
+    [study_tag '_binop_' run_timestamp '_' subjlist_tag]);
+
+if ~exist(run_dir, 'dir')
+    mkdir(run_dir);
+end
+fprintf('\nThis run''s output files will be written to a new folder:\n  %s\n\n', run_dir);
+
+log_fname = fullfile(run_dir, [study_tag '_binop_log.txt']);
 fid_log   = fopen(log_fname, 'w');
 if fid_log == -1
     error('Could not open log file for writing.');
@@ -199,7 +214,7 @@ for subject = 1:nsubj
                     1:n_orig, 'UniformOutput', false);
             end
             % Write header to trial counts CSV
-            trial_fname = fullfile(DIR, [study_tag '_binop_trial_counts.csv']);
+            trial_fname = fullfile(run_dir, [study_tag '_binop_trial_counts.csv']);
             fid_trial   = fopen(trial_fname, 'w');
             if fid_trial == -1
                 error('Could not open trial counts file for writing.');
@@ -229,7 +244,7 @@ if trial_header_written
 end
 
 %% Summary statistics file
-sum_fname = fullfile(DIR, [study_tag '_binop_summary_stats.txt']);
+sum_fname = fullfile(run_dir, [study_tag '_binop_summary_stats.txt']);
 fid_sum   = fopen(sum_fname, 'w');
 
 fprintf(fid_sum, 'Summary statistics for Methods section\n');
@@ -262,7 +277,7 @@ end
 fclose(fid_sum);
 fclose(fid_log);
 
-fprintf('\n\nOutput files written to: %s\n', DIR);
+fprintf('\n\nRun-level output files written to: %s\n', run_dir);
 fprintf('  %s\n', log_fname);
 if trial_header_written
     fprintf('  %s\n', trial_fname);
