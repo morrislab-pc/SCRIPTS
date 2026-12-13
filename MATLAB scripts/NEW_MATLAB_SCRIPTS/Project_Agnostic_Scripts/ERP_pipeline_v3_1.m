@@ -125,12 +125,14 @@ prompt = { ...
     'SME measurement window (ms), e.g.  300 500:', ...
     'SME channels (labels, space-separated):'};
 dlgtitle = 'Pipeline parameters (v3.1)';
-dims     = [1 72];
 definput = { ...
     '', 'LDT', 'hc', 'hc_subjlist_BA.txt', 'M21_LDT_BDF_B_single_trial.txt', '', ...
     '200', '-200 1000', '100', '', '/Users/jmorris/Documents/MATLAB/eeglab2026.1.0', ...
     '50', '32', '-50 500', '300 500', 'Cz CPz Pz'};
-my_input = inputdlg(prompt, dlgtitle, dims, definput);
+% Scrollable replacement for inputdlg (which cannot scroll and no longer
+% fits on screen with this many fields). Returns the same thing inputdlg
+% does: a column cell array of strings, or {} if cancelled/closed.
+my_input = scroll_inputdlg(prompt, dlgtitle, definput);
 
 if isempty(my_input)
     error('Pipeline cancelled by user.');
@@ -1261,6 +1263,63 @@ function s = format_duration(seconds_elapsed)
     else
         s = sprintf('%dm %02.0fs', m, s_val);
     end
+end
+
+function answers = scroll_inputdlg(prompt, dlgtitle, definput)
+    % Scrollable stand-in for inputdlg. One label + one text field per
+    % prompt, inside a scrollable grid; OK / Cancel stay fixed at the
+    % bottom. The window is sized to fit the screen; if the fields need
+    % more room than that, the field area scrolls.
+    % Returns an n x 1 cell array of char (like inputdlg), or {} if the
+    % user presses Cancel or closes the window.
+    n   = numel(prompt);
+    scr = get(groot, 'ScreenSize');            % [left bottom width height]
+    row_lbl = 34;                              % label row (room for 2 wrapped lines)
+    row_fld = 24;                              % edit-field row
+    want_h  = n * (row_lbl + row_fld + 8) + 80;
+    fig_h   = min(want_h, scr(4) - 160);       % leave room for menu bar / dock
+    fig_w   = 640;
+
+    fig = uifigure('Name', dlgtitle, ...
+        'Position', [round((scr(3) - fig_w) / 2), round((scr(4) - fig_h) / 2), fig_w, fig_h], ...
+        'CloseRequestFcn', @(src, ~) uiresume(src));
+
+    outer = uigridlayout(fig, [2 1]);
+    outer.RowHeight = {'1x', 32};
+
+    g = uigridlayout(outer, [2 * n, 1]);
+    g.Scrollable = 'on';
+    g.RowHeight  = repmat({row_lbl, row_fld}, 1, n);
+    g.RowSpacing = 2;
+
+    fields = cell(1, n);
+    for k = 1:n
+        uilabel(g, 'Text', prompt{k}, 'WordWrap', 'on', 'VerticalAlignment', 'bottom');
+        fields{k} = uieditfield(g, 'text', 'Value', definput{k});
+    end
+
+    btns = uigridlayout(outer, [1 3]);
+    btns.ColumnWidth = {'1x', 90, 90};
+    btns.Padding     = [0 0 0 0];
+    uilabel(btns, 'Text', '');
+    uibutton(btns, 'Text', 'OK',     'ButtonPushedFcn', @(~, ~) scroll_inputdlg_ok(fig));
+    uibutton(btns, 'Text', 'Cancel', 'ButtonPushedFcn', @(~, ~) uiresume(fig));
+
+    uiwait(fig);
+
+    answers = {};
+    if isvalid(fig)
+        if isappdata(fig, 'ok')
+            answers = cellfun(@(f) f.Value, fields, 'UniformOutput', false)';
+        end
+        delete(fig);
+    end
+end
+
+function scroll_inputdlg_ok(fig)
+    % OK button: mark the dialog as accepted, then release uiwait.
+    setappdata(fig, 'ok', true);
+    uiresume(fig);
 end
 
 function out_ced = create_chanlocs(eeglab_dir, out_ced, mont_labels, n_scalp)
